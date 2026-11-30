@@ -12,7 +12,7 @@ rules:
   config-flow-test-coverage: done
   dependency-transparency:
     status: done
-    comment: No third-party requirements.
+    comment: Uses python-esolat package published on PyPI.
   docs-actions:
     status: exempt
     comment: The integration registers no actions.
