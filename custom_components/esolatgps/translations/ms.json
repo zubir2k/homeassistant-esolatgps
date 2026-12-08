@@ -1,0 +1,92 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "eSolat GPS",
+        "description": "Waktu solat untuk setiap orang yang mempunyai lokasi GPS dan untuk zon Rumah anda. Waktu JAKIM di Malaysia, Aladhan di luar negara.",
+        "data": {
+          "scan_interval": "Selang kemas kini",
+          "aladhan_method": "Kaedah pengiraan di luar Malaysia"
+        },
+        "data_description": {
+          "scan_interval": "Kekerapan, dalam minit, untuk menyemak lokasi dan waktu solat setiap orang (5 hingga 60).",
+          "aladhan_method": "Digunakan oleh Aladhan apabila seseorang berada di luar Malaysia. Auto memilih pihak berkuasa tempatan terdekat. Malaysia sentiasa menggunakan JAKIM."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Tidak dapat menghubungi perkhidmatan waktu solat JAKIM (waktusolat.app). Semak sambungan internet anda dan cuba lagi."
+    },
+    "abort": {
+      "single_instance_allowed": "eSolat GPS sudah disediakan. Hanya satu tika dibenarkan."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Pilihan eSolat GPS",
+        "data": {
+          "scan_interval": "Selang kemas kini",
+          "aladhan_method": "Kaedah pengiraan di luar Malaysia"
+        },
+        "data_description": {
+          "scan_interval": "Kekerapan, dalam minit, untuk menyemak lokasi dan waktu solat setiap orang (5 hingga 60).",
+          "aladhan_method": "Digunakan oleh Aladhan apabila seseorang berada di luar Malaysia. Auto memilih pihak berkuasa tempatan terdekat. Malaysia sentiasa menggunakan JAKIM."
+        }
+      }
+    }
+  },
+  "selector": {
+    "aladhan_method": {
+      "options": {
+        "auto": "Auto: pihak berkuasa tempatan terdekat",
+        "0": "Shia Ithna-Ashari, Leva Institute, Qum",
+        "1": "University of Islamic Sciences, Karachi",
+        "2": "Islamic Society of North America (ISNA)",
+        "3": "Muslim World League",
+        "4": "Umm Al-Qura University, Makkah",
+        "5": "Egyptian General Authority of Survey",
+        "7": "Institute of Geophysics, University of Tehran",
+        "8": "Gulf Region",
+        "9": "Kuwait",
+        "10": "Qatar",
+        "11": "Majlis Ugama Islam Singapura, Singapura",
+        "12": "Union Organization Islamic de France",
+        "13": "Diyanet İşleri Başkanlığı, Turki (eksperimental)",
+        "14": "Spiritual Administration of Muslims of Russia",
+        "15": "Moonsighting Committee Worldwide (Moonsighting.com)",
+        "16": "Dubai (eksperimental)",
+        "18": "Tunisia",
+        "19": "Algeria",
+        "20": "Kementerian Agama Republik Indonesia",
+        "21": "Maghribi",
+        "22": "Comunidade Islamica de Lisboa",
+        "23": "Ministry of Awqaf, Islamic Affairs and Holy Places, Jordan"
+      }
+    }
+  },
+  "exceptions": {
+    "no_prayer_times": {
+      "message": "Tiada waktu solat dapat diperoleh daripada mana-mana pembekal."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "home": {
+        "name": "Waktu solat Rumah"
+      },
+      "person": {
+        "name": "Waktu solat {person}"
+      },
+      "current": {
+        "name": "Waktu solat semasa"
+      },
+      "jakim_zone": {
+        "name": "{zone}"
+      },
+      "aladhan": {
+        "name": "Aladhan"
+      }
+    }
+  }
+}
