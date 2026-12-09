@@ -20,6 +20,11 @@ def index() -> ZoneIndex:
         (5.9804, 116.0735, "SBH07"),        # Kota Kinabalu
         (1.5535, 110.3593, "SWK08"),        # Kuching
         (2.1900, 102.2500, "MLK01"),        # Melaka
+        (4.5975, 101.0901, "PRK02"),        # Ipoh (Kinta)
+        (4.4692, 101.0411, "PRK02"),        # Batu Gajah (Kinta)
+        (5.1258, 100.4911, "PRK06"),        # Parit Buntar (Kerian)
+        (4.0222, 101.0208, "PRK05"),        # Teluk Intan (Hilir Perak)
+        (4.1972, 101.2611, "PRK01"),        # Tapah (Batang Padang)
     ],
 )
 def test_known_places(index: ZoneIndex, lat, lon, zone) -> None:

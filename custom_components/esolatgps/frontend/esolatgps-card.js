@@ -9,7 +9,7 @@
  * MIT License
  */
 
-const CARD_VERSION = "0.4.12";
+const CARD_VERSION = "0.4.13";
 const TZ = "Asia/Kuala_Lumpur";
 
 const PRAYERS = [

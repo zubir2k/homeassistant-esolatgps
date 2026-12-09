@@ -25,6 +25,13 @@ ZONES_URL = "https://api.waktusolat.app/zones"
 TOLERANCE = 0.001
 OUT = Path(__file__).resolve().parents[1] / "custom_components/esolatgps/data/jakim_zones.json.gz"
 
+# Upstream mptwaktusolat/jakim.geojson mislabels several Perak districts.
+ZONE_OVERRIDES = {
+    ("PRK", "Kinta"): "PRK02",
+    ("PRK", "Kerian"): "PRK06",
+    ("PRK", "Hilir Perak"): "PRK05",
+}
+
 
 def fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent": "esolatgps-build"})
@@ -60,8 +67,9 @@ def main():
                 continue
             polys.append([ring(poly.exterior.coords), *[ring(i.coords) for i in poly.interiors]])
         minx, miny, maxx, maxy = g.bounds
+        zone = ZONE_OVERRIDES.get((p["state"], p["name"]), p["jakim_code"])
         districts.append({
-            "z": p["jakim_code"], "d": p["name"], "s": p["state"],
+            "z": zone, "d": p["name"], "s": p["state"],
             "b": [round(minx, 4), round(miny, 4), round(maxx, 4), round(maxy, 4)],
             "p": polys,
         })
