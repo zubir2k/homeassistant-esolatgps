@@ -2,5 +2,6 @@
   "name": "eSolat GPS",
   "homeassistant": "2025.1.0",
   "zip_release": true,
-  "filename": "esolatgps.zip"
+  "filename": "esolatgps.zip",
+  "render_readme": true
 }

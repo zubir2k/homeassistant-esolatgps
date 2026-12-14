@@ -134,6 +134,7 @@ class EsolatNowSensor(EsolatGPSEntity, SensorEntity):
     """Current and next prayer for every tracked location, plus today's Hijri date."""
 
     _attr_translation_key = "current"
+    _unrecorded_attributes = frozenset({"array"})
 
     def __init__(self, coordinator: EsolatGPSCoordinator) -> None:
         """Initialize the sensor."""

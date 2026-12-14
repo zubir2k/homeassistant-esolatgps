@@ -18,6 +18,10 @@
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/zubir2k/homeassistant-esolatgps/issues",
+  "loggers": [
+    "esolat",
+    "custom_components.esolatgps"
+  ],
   "quality_scale": "silver",
   "requirements": [
     "python-esolat>=0.1.0"
