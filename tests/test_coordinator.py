@@ -81,7 +81,7 @@ async def test_malaysia_times_from_jakim(hass: HomeAssistant, mock_http) -> None
     assert a["country"] == "Malaysia"
     assert a["provider"] == "JAKIM (waktusolat.app)"
     assert a["hijri"] == "1448-05-17"
-    assert a["gps"] == f"{KJ[0]},{KJ[1]}"
+    assert "gps" not in a
     # 28 Oct 2026, SGR01
     assert a["imsak_24h"] == "05:38:00"
     assert a["subuh_12h"] == "5:48 AM"
@@ -208,7 +208,7 @@ async def test_client_error_marks_location_unavailable(hass: HomeAssistant, mock
     result = await _fetch(hass, _coordinator(hass), KJ)
     assert result == {
         "state": "unavailable",
-        "attributes": {"location": "Client error", "gps": f"{KJ[0]},{KJ[1]}"},
+        "attributes": {"location": "Client error"},
     }
 
 

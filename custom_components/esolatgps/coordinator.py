@@ -300,7 +300,6 @@ class EsolatGPSCoordinator(DataUpdateCoordinator[dict]):
         for the JAKIM timetable.
         """
         today = datetime.now(MYT).date()
-        gps = f"{latitude},{longitude}"
 
         try:
             match = (await self._get_zone_index()).lookup(latitude, longitude)
@@ -347,7 +346,6 @@ class EsolatGPSCoordinator(DataUpdateCoordinator[dict]):
             return {
                 "state": geo.get("name") or match.daerah or match.zone,
                 "attributes": {
-                    "gps": gps,
                     "flag": FLAG_LOCAL,
                     "zone": match.zone,
                     "zone_name": match.daerah,
@@ -365,21 +363,21 @@ class EsolatGPSCoordinator(DataUpdateCoordinator[dict]):
                 self._failed_locations.add(entity_id)
             else:
                 _LOGGER.debug("Error retrieving prayer times for %s: HTTP %s %s", entity_id, e.status, e.body)
-            return {"state": "unavailable", "attributes": {"location": f"ERROR CODE:{e.status}", "gps": gps}}
+            return {"state": "unavailable", "attributes": {"location": f"ERROR CODE:{e.status}"}}
         except aiohttp.ClientError as e:
             if entity_id not in self._failed_locations:
                 _LOGGER.warning("Client error retrieving prayer times for %s: %s", entity_id, e)
                 self._failed_locations.add(entity_id)
             else:
                 _LOGGER.debug("Client error retrieving prayer times for %s: %s", entity_id, e)
-            return {"state": "unavailable", "attributes": {"location": "Client error", "gps": gps}}
+            return {"state": "unavailable", "attributes": {"location": "Client error"}}
         except Exception as e:
             if entity_id not in self._failed_locations:
                 _LOGGER.warning("Unexpected error retrieving prayer times for %s: %s", entity_id, e)
                 self._failed_locations.add(entity_id)
             else:
                 _LOGGER.debug("Unexpected error retrieving prayer times for %s: %s", entity_id, e)
-            return {"state": "unavailable", "attributes": {"location": "Unexpected error", "gps": gps}}
+            return {"state": "unavailable", "attributes": {"location": "Unexpected error"}}
 
     async def _reverse_geocode(self, session, latitude, longitude):
         """Best-effort place lookup from Nominatim, cached per ~1 km cell. Never raises.
@@ -439,7 +437,6 @@ class EsolatGPSCoordinator(DataUpdateCoordinator[dict]):
         if place and geo.get("country_code"):
             place = f"{place}, {geo['country_code']}"
         base_attrs = {
-            "gps": f"{latitude},{longitude}",
             "flag": FLAG_OUTSIDE,
             "region": geo.get("state"),
             "country": geo.get("country"),

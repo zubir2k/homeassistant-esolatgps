@@ -98,7 +98,6 @@ Both are asked for during setup. Open **Settings → Devices & Services → eSol
 | `provider` | `JAKIM (waktusolat.app)` / `Aladhan` | |
 | `method` | `Majlis Ugama Islam Singapura, Singapore` | Calculation authority (outside Malaysia only) |
 | `timezone` | `Asia/Kuala_Lumpur` | Local timezone of the location |
-| `gps` | `<latitude>,<longitude>` | |
 
 Prayer times: `imsak`, `subuh`, `syuruk`, `isyraq`, `dhuha`, `zohor`, `asar`, `maghrib`, `isyak`, each in three formats:
 - Datetime UTC (e.g. `2026-10-21T21:49:00+00:00`)
@@ -148,9 +147,15 @@ tap_action: more-info     # more-info | none
 - Every update interval, each person's GPS position (and the Home zone) is matched to a JAKIM zone **locally**, using zone maps bundled with the integration. No location is sent anywhere for this step.
 - JAKIM's timetable is fetched from waktusolat.app **once per zone per month** and kept in memory. Moving around inside a zone, or two people in the same zone, never triggers a new fetch; entering a new zone fetches that zone once. Timetables are saved in Home Assistant's `.storage`, so a restart or reload reuses them instead of fetching again. A zone nobody is in any more is dropped.
 - If a position isn't in any JAKIM zone (outside Malaysia), times come from Aladhan, reused for the rest of the day for the same ~1 km area.
-- Place names come from OpenStreetMap (Nominatim), cached for each ~100 m area.
+- Place names come from OpenStreetMap (Nominatim), cached for each ~1 km area.
 - The Hijri date on `sensor.esolatnow` comes from JAKIM e-Solat once a day.
 - `sensor.esolatnow` recalculates the current and next prayer every minute.
+
+## Privacy
+- **Malaysia (JAKIM / waktusolat.app):** Your GPS coordinates are **never** sent to `waktusolat.app`. Zone lookup runs **100% locally** against the bundled `jakim_zones.json.gz` district polygons, and only the resulting JAKIM zone code (e.g. `SGR01`) is requested—once per month per zone.
+- **Place names (OpenStreetMap Nominatim):** Coordinates are rounded to 2 decimal places (~1.1 km grid cell) and cached locally before querying Nominatim for human-readable place names.
+- **Outside Malaysia (Aladhan):** When a location falls outside Malaysia, exact coordinates are sent to `api.aladhan.com` once per ~1 km cell per day to ensure accurate prayer times and timezone detection.
+- **Home Assistant Recorder & Diagnostics:** Prayer time sensors do **not** duplicate raw `gps` coordinates into sensor attributes (keeping your Recorder database lean; coordinates remain solely on your `person.*` / `zone.home` entities). Downloaded diagnostics automatically redact all location-identifying fields.
 
 ## Use cases and examples
 - Play the azan at each prayer time where *you* are, not just at home
