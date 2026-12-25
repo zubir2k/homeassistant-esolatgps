@@ -1,21 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="113" height="20" role="img" aria-label="HACS: Integration">
-  <title>HACS: Integration</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="151" height="20" role="img" aria-label="Marketplace: Integration">
+  <title>Marketplace: Integration</title>
   <linearGradient id="s" x2="0" y2="100%">
     <stop offset="0" stop-color="#bbb" stop-opacity=".1"/>
     <stop offset="1" stop-opacity=".1"/>
   </linearGradient>
   <clipPath id="r">
-    <rect width="113" height="20" rx="3" fill="#fff"/>
+    <rect width="151" height="20" rx="3" fill="#fff"/>
   </clipPath>
   <g clip-path="url(#r)">
-    <rect width="41" height="20" fill="#555"/>
-    <rect x="41" width="72" height="20" fill="#41BDF5"/>
-    <rect width="113" height="20" fill="url(#s)"/>
+    <rect width="79" height="20" fill="#555"/>
+    <rect x="79" width="72" height="20" fill="#41BDF5"/>
+    <rect width="151" height="20" fill="url(#s)"/>
   </g>
   <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110">
-    <text aria-hidden="true" x="195" y="150" fill="#010101" fill-opacity=".3" transform="scale(.1)" textLength="290">HACS</text>
-    <text x="195" y="140" transform="scale(.1)" fill="#fff" textLength="290">HACS</text>
-    <text aria-hidden="true" x="770" y="150" fill="#010101" fill-opacity=".3" transform="scale(.1)" textLength="600">Integration</text>
-    <text x="770" y="140" transform="scale(.1)" fill="#fff" textLength="600">Integration</text>
+    <text aria-hidden="true" x="385" y="150" fill="#010101" fill-opacity=".3" transform="scale(.1)" textLength="670">Marketplace</text>
+    <text x="385" y="140" transform="scale(.1)" fill="#fff" textLength="670">Marketplace</text>
+    <text aria-hidden="true" x="1150" y="150" fill="#010101" fill-opacity=".3" transform="scale(.1)" textLength="600">Integration</text>
+    <text x="1150" y="140" transform="scale(.1)" fill="#fff" textLength="600">Integration</text>
   </g>
 </svg>
