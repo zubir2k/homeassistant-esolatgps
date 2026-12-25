@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="193" height="20" role="img" aria-label="Download Count: 20 installs">
+  <title>Download Count: 20 installs</title>
+  <linearGradient id="s" x2="0" y2="100%">
+    <stop offset="0" stop-color="#bbb" stop-opacity=".1"/>
+    <stop offset="1" stop-opacity=".1"/>
+  </linearGradient>
+  <clipPath id="r">
+    <rect width="193" height="20" rx="3" fill="#fff"/>
+  </clipPath>
+  <g clip-path="url(#r)">
+    <rect width="120" height="20" fill="#555"/>
+    <rect x="120" width="73" height="20" fill="#41BDF5"/>
+    <rect width="193" height="20" fill="url(#s)"/>
+  </g>
+  <svg x="5" y="3" width="14" height="14" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+    <path d="M11.17 2.25L2.25 11.17h2.7v9.58a1 1 0 0 0 1 1h5.1v-5.7a1 1 0 0 1 1-1h0a1 1 0 0 1 1 1v5.7h5.1a1 1 0 0 0 1-1v-9.58h2.6L12.83 2.25a1.18 1.18 0 0 0-1.66 0zM9.2 14.3a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5zm5.6-1.9a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5z"/>
+  </svg>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110">
+    <text aria-hidden="true" x="680" y="150" fill="#010101" fill-opacity=".3" transform="scale(.1)" textLength="900">Download Count</text>
+    <text x="680" y="140" transform="scale(.1)" fill="#fff" textLength="900">Download Count</text>
+    <text aria-hidden="true" x="1565" y="150" fill="#010101" fill-opacity=".3" transform="scale(.1)" textLength="610">20 installs</text>
+    <text x="1565" y="140" transform="scale(.1)" fill="#fff" textLength="610">20 installs</text>
+  </g>
+</svg>
