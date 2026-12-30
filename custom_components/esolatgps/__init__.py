@@ -4,11 +4,16 @@ import logging
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, issue_registry as ir
 
 from .card_registration import async_register_card, async_unregister_card
 from .const import DOMAIN
-from .coordinator import EsolatGPSConfigEntry, EsolatGPSCoordinator, cache_store
+from .coordinator import (
+    REPAIR_ISSUE_ID,
+    EsolatGPSConfigEntry,
+    EsolatGPSCoordinator,
+    cache_store,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -46,6 +51,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: EsolatGPSConfigEntr
 
 async def async_unload_entry(hass: HomeAssistant, entry: EsolatGPSConfigEntry) -> bool:
     """Unload a config entry."""
+    ir.async_delete_issue(hass, DOMAIN, REPAIR_ISSUE_ID)
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
@@ -58,5 +64,6 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
         e for e in hass.config_entries.async_entries(DOMAIN) if e.entry_id != entry.entry_id
     ]
     if not others:
+        ir.async_delete_issue(hass, DOMAIN, REPAIR_ISSUE_ID)
         await async_unregister_card(hass)
         await cache_store(hass).async_remove()

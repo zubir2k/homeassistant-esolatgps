@@ -12,6 +12,17 @@
 const CARD_VERSION = "0.4.15";
 const TZ = "Asia/Kuala_Lumpur";
 
+// Auto-register the bundled Qibla card module with matching cache-busting query string
+const _qiblaModulePromise = import(
+  `./esolatgps-qibla-card.js${new URL(import.meta.url).search}`
+).catch(() => null);
+
+function _qiblaBearing(lat, lon) {
+  const r = Math.PI / 180;
+  const p1 = lat * r, p2 = 21.422487 * r, dL = (39.826206 - lon) * r;
+  return (((Math.atan2(Math.sin(dL), Math.cos(p1) * Math.tan(p2) - Math.sin(p1) * Math.cos(dL)) * 180) / Math.PI) + 360) % 360;
+}
+
 const PRAYERS = [
   { key: "imsak", ms: "Imsak", en: "Imsak", icon: "mdi:weather-night", extra: true },
   { key: "subuh", ms: "Subuh", en: "Fajr", icon: "mdi:weather-sunset-up" },
@@ -40,6 +51,7 @@ const T = {
     m: "m",
     s: "s",
     adhan: "Telah masuk waktu",
+    qibla: "Kiblat",
   },
   en: {
     now: "Current",
@@ -56,6 +68,7 @@ const T = {
     m: "m",
     s: "s",
     adhan: "It is now time for",
+    qibla: "Qibla",
   },
 };
 
@@ -268,6 +281,7 @@ class EsolatGpsCard extends HTMLElement {
             { name: "show_isyraq_dhuha", selector: { boolean: {} } },
             { name: "show_moon", selector: { boolean: {} } },
             { name: "show_location", selector: { boolean: {} } },
+            { name: "show_qibla", selector: { boolean: {} } },
             { name: "home_when_home", selector: { boolean: {} } },
             { name: "show_slides", selector: { boolean: {} } },
           ],
@@ -290,6 +304,7 @@ class EsolatGpsCard extends HTMLElement {
           show_isyraq_dhuha: "Show Isyraq & Dhuha",
           show_moon: "Show moon phase",
           show_location: "Show location",
+          show_qibla: "Show Qibla button (Map & AR)",
           home_when_home: "Use Home times when user is home (auto)",
           show_slides: "Show rotating Quran & Hadith reminders",
           slide_interval: "Reminder rotation (seconds)",
@@ -335,6 +350,7 @@ class EsolatGpsCard extends HTMLElement {
       show_isyraq_dhuha: false,
       show_moon: false,
       show_location: false,
+      show_qibla: true,
       home_when_home: false,
       seconds_threshold: 1,
       show_slides: false,
@@ -352,6 +368,10 @@ class EsolatGpsCard extends HTMLElement {
     // replaced, not mutated, so a reference check is enough).
     const prev = this._hass;
     this._hass = hass;
+    if (this._qiblaCard) {
+      this._qiblaCard.hass = hass;
+      return;
+    }
     const id = this._entityId;
     if (
       prev && id && this._config &&
@@ -372,6 +392,7 @@ class EsolatGpsCard extends HTMLElement {
   disconnectedCallback() {
     clearInterval(this._timer);
     clearTimeout(this._slideTimer);
+    this._closeQiblaModal();
   }
 
   // Masonry view height, in units of 50px. Compact is roughly 230px, full roughly 500px.
@@ -410,6 +431,63 @@ class EsolatGpsCard extends HTMLElement {
       if (usable && !(cfg.home_when_home && person.state === "home")) return sensorId;
     }
     return "sensor.esolat_home";
+  }
+
+  _resolveCoords(entityId) {
+    const hass = this._hass;
+    if (!hass) return null;
+    if (entityId && entityId.startsWith("sensor.esolat_") && entityId !== "sensor.esolat_home") {
+      const slug = entityId.replace("sensor.esolat_", "");
+      const person = hass.states[`person.${slug}`];
+      if (person && Number.isFinite(Number(person.attributes.latitude)) && Number.isFinite(Number(person.attributes.longitude))) {
+        return { lat: Number(person.attributes.latitude), lon: Number(person.attributes.longitude) };
+      }
+    }
+    const homeZone = hass.states["zone.home"];
+    if (homeZone && Number.isFinite(Number(homeZone.attributes.latitude)) && Number.isFinite(Number(homeZone.attributes.longitude))) {
+      return { lat: Number(homeZone.attributes.latitude), lon: Number(homeZone.attributes.longitude) };
+    }
+    if (Number.isFinite(Number(hass.config?.latitude)) && Number.isFinite(Number(hass.config?.longitude))) {
+      return { lat: Number(hass.config.latitude), lon: Number(hass.config.longitude) };
+    }
+    return null;
+  }
+
+  async _openQiblaModal() {
+    await _qiblaModulePromise;
+    this._closeQiblaModal();
+    const modal = document.createElement("div");
+    modal.className = "qibla-modal";
+    const sheet = document.createElement("div");
+    sheet.className = "qibla-sheet";
+    const card = document.createElement("esolatgps-qibla-card");
+    sheet.appendChild(card);
+    modal.appendChild(sheet);
+    modal.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (e.target === modal) this._closeQiblaModal();
+    });
+    this._qiblaModal = modal;
+    this._qiblaCard = card;
+    this.shadowRoot.appendChild(modal);
+    card.onClose = () => this._closeQiblaModal();
+    card.setConfig({
+      entity: this._entityId || this._config.entity || "auto",
+      theme: this._config.theme || "emerald",
+      language: this._config.language || "ms",
+      home_when_home: Boolean(this._config.home_when_home),
+    });
+    card.hass = this._hass;
+  }
+
+  _closeQiblaModal() {
+    if (this._qiblaModal) {
+      this._qiblaModal.remove();
+      this._qiblaModal = null;
+      this._qiblaCard = null;
+      this._sig = null;
+      this._render();
+    }
   }
 
   _schedule(attrs) {
@@ -478,7 +556,7 @@ class EsolatGpsCard extends HTMLElement {
   }
 
   _render() {
-    if (!this._config || !this._hass || !this.shadowRoot) return;
+    if (!this._config || !this._hass || !this.shadowRoot || this._qiblaModal) return;
     const now = new Date();
     const cfg = this._config;
     const lang = cfg.language === "en" ? "en" : "ms";
@@ -565,17 +643,29 @@ class EsolatGpsCard extends HTMLElement {
       cfg.show_location && stateObj && status !== "missing"
         ? `<div class="loc"><ha-icon icon="${isHome ? "mdi:home-variant" : abroad ? "mdi:earth" : "mdi:crosshairs-gps"}"></ha-icon><span>${escapeHtml(isHome ? `${t.home} · ${location}` : location)}</span></div>${abroad && stateObj.attributes.method ? `<div class="loc src" title="${escapeHtml(stateObj.attributes.method)}"><span>Aladhan · ${escapeHtml(stateObj.attributes.method)}</span></div>` : ""}`
         : "";
+    const coords = cfg.show_qibla ? this._resolveCoords(entityId) : null;
+    const qiblaBtn = coords
+      ? `<button type="button" class="qibla-btn" id="qiblaBtn" title="${escapeHtml(t.qibla)}"><ha-icon icon="mdi:compass-outline"></ha-icon><span>${escapeHtml(t.qibla)} ${_qiblaBearing(coords.lat, coords.lon).toFixed(1)}°</span></button>`
+      : "";
 
     this.shadowRoot.innerHTML = `
       <style>${this._css()}</style>
       <ha-card class="layout-${cfg.layout}" style="${this._themeVars(periodKey)}${cfg.height ? `height:${escapeHtml(cfg.height)};` : ""}">
         <div class="bg"></div>
         <div class="content">
-          ${title || loc ? `<div class="header">${title}${loc}</div>` : ""}
+          ${title || loc || qiblaBtn ? `<div class="header">${title}${loc}${qiblaBtn}</div>` : ""}
           ${body}
           ${cfg.show_slides ? this._slideHtml(now) : ""}
         </div>
       </ha-card>`;
+
+    const qBtn = this.shadowRoot.getElementById("qiblaBtn");
+    if (qBtn) {
+      qBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this._openQiblaModal();
+      });
+    }
 
     this.shadowRoot.querySelector("ha-card").addEventListener("click", (e) => {
       if (cfg.tap_action === "none") return;
@@ -730,6 +820,22 @@ class EsolatGpsCard extends HTMLElement {
       .loc span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       .loc ha-icon { --mdc-icon-size:16px; }
       .loc.src { font-size:.72rem; padding:3px 10px; opacity:.85; }
+      .qibla-btn {
+        display:inline-flex; align-items:center; gap:5px; margin-left:auto;
+        font-size:.76rem; font-weight:700; font-variant-numeric:tabular-nums;
+        color:var(--esg-accent); background:var(--esg-row-active);
+        border:1px solid var(--esg-accent); border-radius:999px;
+        padding:4px 10px 4px 8px; cursor:pointer; font-family:inherit;
+        transition:transform .12s, opacity .15s;
+      }
+      .qibla-btn:active { transform:scale(.95); }
+      .qibla-btn ha-icon { --mdc-icon-size:15px; }
+      .qibla-modal {
+        position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,.64);
+        backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center;
+        padding:14px; box-sizing:border-box;
+      }
+      .qibla-sheet { width:100%; max-width:440px; max-height:92vh; overflow-y:auto; border-radius:18px; }
 
       .hero { display:flex; align-items:center; gap:20px; }
       .ring-wrap { position:relative; width:168px; height:168px; flex:0 0 auto; color:var(--esg-accent); }

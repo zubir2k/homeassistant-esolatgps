@@ -70,6 +70,12 @@
       "message": "Tiada waktu solat dapat diperoleh daripada mana-mana pembekal."
     }
   },
+  "issues": {
+    "provider_unreachable": {
+      "title": "Pembekal waktu solat tidak dapat dihubungi",
+      "description": "eSolat GPS gagal mendapatkan waktu solat dalam beberapa kemas kini berturut-turut. Semak sambungan internet anda atau status pembekal (waktusolat.app / Aladhan). Notis ini akan hilang secara automatik apabila kemas kini berjaya semula."
+    }
+  },
   "entity": {
     "sensor": {
       "home": {

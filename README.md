@@ -130,6 +130,7 @@ show_syuruk: true
 show_isyraq_dhuha: false
 show_moon: true
 show_location: true
+show_qibla: true          # 1-tap Qibla Map & AR modal button in card header
 home_when_home: true      # auto mode: use Home times while the user is home
 seconds_threshold: 60     # show MM:SS when the next prayer is this many minutes away
 tap_action: more-info     # more-info | none
@@ -142,6 +143,27 @@ tap_action: more-info     # more-info | none
 
 `Sky Theme` changes the background according to the time. More screenshots [here](/screenshots).
 ![sky-theme](/screenshots/sky-gallery.png)
+
+## eSolat GPS Qibla Card
+
+Bundled alongside `eSolat GPS Card` (and also accessible with one tap from the **`Kiblat`** button on the prayer card), **`eSolat GPS Qibla Card`** computes worldwide Qibla direction purely from GPS coordinates — **zero extra sensors, zero Recorder writes, and zero external API calls**.
+
+- **Near Location (*Dekat Lokasi*):** Local map with True North (`0°`) line, clockwise angle arc, and great-circle Qibla ray for accurate building-wall alignment indoors
+- **Path to Kaaba (*Laluan*):** Curved great-circle geodesic path from your location to the Kaaba in Makkah
+- **Map styles:** Auto dark/light OpenStreetMap tiles (bundled Leaflet 1.9.4) plus 1-tap **Satellite** toggle
+- **Live AR & Compass mode:** 3D perspective Qibla beam, isometric Kaaba pin, mini FOV radar compass, and rear-camera toggle on mobile (HTTPS)
+- **Live Phone GPS snap:** Optional 1-tap high-accuracy browser GPS button for travellers
+- Uses all eSolat GPS themes (`emerald`, `sky`, `midnight`, `turquoise`, `sable`, `slate`, `ha`) and Bahasa Melayu / English
+
+```yaml
+type: custom:esolatgps-qibla-card
+entity: auto              # auto | person.<name> | zone.home | sensor.esolat_<name>
+theme: emerald            # emerald | sky | midnight | turquoise | sable | slate | ha
+language: ms              # ms | en
+default_view: local       # local | world
+map_style: auto           # auto | osm-dark | osm-light | satellite
+home_when_home: false
+```
 
 ## How the data updates
 - Every update interval, each person's GPS position (and the Home zone) is matched to a JAKIM zone **locally**, using zone maps bundled with the integration. No location is sent anywhere for this step.

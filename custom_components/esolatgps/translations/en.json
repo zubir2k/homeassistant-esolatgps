@@ -70,6 +70,12 @@
       "message": "No prayer times could be retrieved from any provider."
     }
   },
+  "issues": {
+    "provider_unreachable": {
+      "title": "Prayer times providers unreachable",
+      "description": "eSolat GPS has failed to retrieve prayer times across several consecutive updates. Check your internet connection or provider status (waktusolat.app / Aladhan). This notice clears automatically once updates succeed again."
+    }
+  },
   "entity": {
     "sensor": {
       "home": {

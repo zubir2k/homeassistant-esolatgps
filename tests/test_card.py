@@ -171,3 +171,15 @@ async def test_unregister_is_quiet(hass: HomeAssistant) -> None:
     res.async_delete_item = AsyncMock(side_effect=ValueError)
     _lovelace(hass, res)
     await card.async_unregister_card(hass)  # error is logged, not raised
+
+
+def test_file_digest_changes_when_qibla_card_changes(tmp_path) -> None:
+    main = tmp_path / card.CARD_FILENAME
+    qibla = tmp_path / "esolatgps-qibla-card.js"
+    main.write_text("console.log('main');", encoding="utf-8")
+    d0 = card._file_digest(main)
+    qibla.write_text("console.log('qibla v1');", encoding="utf-8")
+    d1 = card._file_digest(main)
+    qibla.write_text("console.log('qibla v2');", encoding="utf-8")
+    d2 = card._file_digest(main)
+    assert len({d0, d1, d2}) == 3

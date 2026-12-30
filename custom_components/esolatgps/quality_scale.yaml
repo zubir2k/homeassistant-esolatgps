@@ -81,9 +81,7 @@ rules:
   reconfiguration-flow:
     status: exempt
     comment: Nothing to reconfigure; all settings are in the options flow.
-  repair-issues:
-    status: exempt
-    comment: No user-fixable problems to raise.
+  repair-issues: done
   stale-devices:
     status: exempt
     comment: One service device per entry, removed with the entry.

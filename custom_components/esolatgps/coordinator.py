@@ -11,6 +11,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.core import HomeAssistant
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_SCAN_INTERVAL
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
@@ -36,6 +37,8 @@ _LOGGER = logging.getLogger(__name__)
 
 STORAGE_VERSION = 1
 STORAGE_KEY = f"{DOMAIN}.cache"
+FAILURES_BEFORE_REPAIR = 4
+REPAIR_ISSUE_ID = "provider_unreachable"
 
 
 def _sanitize_error(error: Any) -> str:
@@ -89,6 +92,7 @@ class EsolatGPSCoordinator(DataUpdateCoordinator[dict]):
         # What the diagnostic sensors show: one entry per JAKIM zone in use, plus Aladhan when used
         self.diag: dict = {"zones": {}, "aladhan": None}
         self._failed_locations: set[str] = set()
+        self._consecutive_failures = 0
 
     async def _async_update_data(self):
         """Fetch data from API."""
@@ -117,10 +121,24 @@ class EsolatGPSCoordinator(DataUpdateCoordinator[dict]):
         # Nothing usable at all means the providers are unreachable: fail the update so
         # entities go unavailable and the coordinator logs it once (and once on recovery).
         if not any(v.get("attributes", {}).get("subuh") for v in data.values()):
+            self._consecutive_failures += 1
+            if self._consecutive_failures >= FAILURES_BEFORE_REPAIR:
+                ir.async_create_issue(
+                    self.hass,
+                    DOMAIN,
+                    REPAIR_ISSUE_ID,
+                    is_fixable=False,
+                    severity=ir.IssueSeverity.WARNING,
+                    translation_key="provider_unreachable",
+                )
             raise UpdateFailed(
                 translation_domain=DOMAIN,
                 translation_key="no_prayer_times",
             )
+
+        if self._consecutive_failures:
+            self._consecutive_failures = 0
+            ir.async_delete_issue(self.hass, DOMAIN, REPAIR_ISSUE_ID)
 
         today = datetime.now(MYT).date()
         if self._hijri_day != today or not self.hijri:

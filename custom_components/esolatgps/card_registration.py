@@ -84,7 +84,11 @@ def _our_resources(resources: Any) -> list[dict[str, Any]]:
 
 
 def _file_digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()[:8]
+    h = hashlib.sha256(path.read_bytes())
+    qibla = path.parent / "esolatgps-qibla-card.js"
+    if qibla.is_file():
+        h.update(qibla.read_bytes())
+    return h.hexdigest()[:8]
 
 
 # --------------------------------------------------------------------------- #
