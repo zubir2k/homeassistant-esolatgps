@@ -9,7 +9,7 @@
  * MIT License
  */
 
-const CARD_VERSION = "0.4.15";
+const CARD_VERSION = "0.5.0";
 const TZ = "Asia/Kuala_Lumpur";
 
 // Auto-register the bundled Qibla card module with matching cache-busting query string

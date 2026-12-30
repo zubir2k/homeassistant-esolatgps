@@ -9,7 +9,7 @@
  * MIT License
  */
 
-export const QIBLA_CARD_VERSION = "0.4.15";
+export const QIBLA_CARD_VERSION = "0.5.0";
 
 const BASE = new URL(".", import.meta.url).href.replace(/\/$/, "");
 const KAABA_LAT = 21.422487;
