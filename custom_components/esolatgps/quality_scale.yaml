@@ -89,6 +89,6 @@ rules:
   # Platinum
   async-dependency:
     status: exempt
-    comment: No dependency library; uses aiohttp directly.
+    comment: Uses python-esolat only for static constants; all HTTP requests use Home Assistant's shared aiohttp ClientSession.
   inject-websession: done
   strict-typing: todo

@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any
 
 from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
 
@@ -165,15 +166,9 @@ async def async_unregister_card(hass: HomeAssistant) -> None:
 # --------------------------------------------------------------------------- #
 async def _async_register_static_path(hass: HomeAssistant, folder: Path) -> None:
     try:
-        # HA 2024.7+
-        from homeassistant.components.http import StaticPathConfig
-
         await hass.http.async_register_static_paths(
             [StaticPathConfig(CARD_URL_BASE, str(folder), cache_headers=False)]
         )
-    except ImportError:
-        # Older HA
-        hass.http.register_static_path(CARD_URL_BASE, str(folder), cache_headers=False)
     except RuntimeError:
         _LOGGER.debug("eSolat GPS static path already registered")
 

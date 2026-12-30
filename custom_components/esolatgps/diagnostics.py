@@ -22,7 +22,7 @@ async def async_get_config_entry_diagnostics(
         "last_update_success": coordinator.last_update_success,
         "update_interval": str(coordinator.update_interval),
         "hijri": coordinator.hijri,
-        "zone_data_version": coordinator._zones.version if coordinator._zones else None,
-        "cached_zone_months": sorted(coordinator._months),
+        "zone_data_version": coordinator.zone_data_version,
+        "cached_zone_months": coordinator.cached_zone_months,
         "locations": async_redact_data(coordinator.data or {}, TO_REDACT),
     }

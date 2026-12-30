@@ -1,18 +1,22 @@
-"""
-EsolatGPS Integration for Home Assistant
-"""
-import logging
+"""EsolatGPS Integration for Home Assistant."""
+from __future__ import annotations
+
 from datetime import datetime, timedelta
-from homeassistant.core import HomeAssistant
-from homeassistant.util import dt as dt_util
+import logging
+from typing import Any
+
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.const import EntityCategory
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_time_interval
-from homeassistant.core import callback
+from homeassistant.util import dt as dt_util
+
+from .const import PRAYER_TRANSITIONS
 from .coordinator import EsolatGPSConfigEntry, EsolatGPSCoordinator
 from .entity import EsolatGPSEntity
+from .providers import AladhanDiag, LocationPrayerData, ZoneDiag
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -51,7 +55,7 @@ async def async_setup_entry(
             f"{DIAG_PREFIX}{k.lower()}" for k in sources
         }
 
-        new = []
+        new: list[SensorEntity] = []
         for person in sorted(people):
             uid = f"esolat_{person.split('.', 1)[1]}"
             if uid not in added:
@@ -86,13 +90,13 @@ ALADHAN_KEY = "ALADHAN"
 class EsolatGPSSensor(EsolatGPSEntity, SensorEntity):
     """Prayer times for one person, or for the Home zone."""
 
-    def __init__(self, coordinator: EsolatGPSCoordinator, entity_id: str, is_home: bool = False) -> None:
+    def __init__(self, coordinator: EsolatGPSCoordinator, source_entity_id: str, is_home: bool = False) -> None:
         """Initialize the sensor."""
         super().__init__(coordinator)
-        self._entity_id = entity_id
+        self._source_entity_id = source_entity_id
         self._is_home = is_home
 
-        entity_name = entity_id.split('.')[1]
+        entity_name = source_entity_id.split(".")[1]
 
         # Explicit entity_id is retained for backward compatibility with the bundled
         # Lovelace card (esolatgps-card.js), automations, and dashboards, while keeping
@@ -104,31 +108,32 @@ class EsolatGPSSensor(EsolatGPSEntity, SensorEntity):
             self._attr_translation_key = "home"
         else:
             self._attr_translation_key = "person"
-            person = coordinator.hass.states.get(entity_id)
+            person = coordinator.hass.states.get(source_entity_id)
             self._attr_translation_placeholders = {
                 "person": person.attributes.get("friendly_name", entity_name) if person else entity_name
             }
 
     @property
-    def _data(self) -> dict:
-        return (self.coordinator.data or {}).get(self._entity_id) or {}
+    def _data(self) -> LocationPrayerData | dict[str, Any]:
+        return (self.coordinator.data or {}).get(self._source_entity_id) or {}
 
     @property
     def available(self) -> bool:
-        """Unavailable when the last update failed or this location could not be resolved."""
+        """Unavailable when the last update failed or this location resolved to unavailable."""
         return super().available and self._data.get("state") not in (None, "unavailable")
 
     @property
-    def native_value(self):
+    def native_value(self) -> str | None:
         """Place name, e.g. 'Saujana Impian, Hulu Langat'."""
         return self._data.get("state")
 
     @property
-    def extra_state_attributes(self):
+    def extra_state_attributes(self) -> dict[str, Any]:
         """Return the state attributes, including the source of GPS data."""
-        attributes = self._data.get("attributes", {}).copy()
-        attributes["source"] = self._entity_id
+        attributes = dict(self._data.get("attributes", {}))
+        attributes["source"] = self._source_entity_id
         return attributes
+
 
 class EsolatNowSensor(EsolatGPSEntity, SensorEntity):
     """Current and next prayer for every tracked location, plus today's Hijri date."""
@@ -142,26 +147,15 @@ class EsolatNowSensor(EsolatGPSEntity, SensorEntity):
         self._attr_unique_id = "esolatnow"
         self.entity_id = "sensor.esolatnow"
 
-    def get_current_prayer_info(self, entity_data):
-        """Get current prayer information based on time."""
+    def get_current_prayer_info(
+        self, entity_data: LocationPrayerData | dict[str, Any]
+    ) -> dict[str, Any] | None:
+        """Get current prayer information based on time, or None if times are missing."""
         now = dt_util.utcnow()
-        prayer_times = {
-            "imsak":   ("Imsak",   "Subuh"),
-            "subuh":   ("Subuh",   "Syuruk"),
-            "syuruk":  ("Syuruk",  "Isyraq"),
-            "isyraq":  ("Isyraq",  "Dhuha"),
-            "dhuha":   ("Dhuha",   "Zohor"),
-            "zohor":   ("Zohor",   "Asar"),
-            "asar":    ("Asar",    "Maghrib"),
-            "maghrib": ("Maghrib", "Isyak"),
-            "isyak":   ("Isyak",   "Imsak"),
-        }
-
         attributes = entity_data.get("attributes", {})
-        isyak_time = None
-        imsak_time = None
+        imsak_time: datetime | None = None
 
-        for current_prayer, (current_name, next_name) in prayer_times.items():
+        for current_prayer, (current_name, next_name) in PRAYER_TRANSITIONS.items():
             current_time_str = attributes.get(current_prayer, "")
             next_prayer_key = next_name.lower()
 
@@ -174,7 +168,6 @@ class EsolatNowSensor(EsolatGPSEntity, SensorEntity):
             if next_prayer_key == "imsak":
                 imsak_time = datetime.fromisoformat(attributes.get(next_prayer_key, ""))
                 next_time = imsak_time + timedelta(days=1)
-                isyak_time = current_time
             else:
                 next_time = datetime.fromisoformat(attributes.get(next_prayer_key, ""))
 
@@ -188,8 +181,7 @@ class EsolatNowSensor(EsolatGPSEntity, SensorEntity):
                 }
 
         # Fallback: after midnight but before today's Imsak
-        # (now has passed all stored prayer times but Imsak hasn't arrived yet)
-        if imsak_time is not None and isyak_time is not None and now < imsak_time:
+        if imsak_time is not None and now < imsak_time:
             return {
                 "current": "Isyak",
                 "next": "Imsak",
@@ -201,12 +193,12 @@ class EsolatNowSensor(EsolatGPSEntity, SensorEntity):
         return None
 
     @staticmethod
-    def _countdown(next_time, now):
+    def _countdown(next_time: datetime, now: datetime) -> dict[str, Any]:
         """Countdown attributes to the next prayer."""
         total_seconds = max(int((next_time - now).total_seconds()), 0)
         minutes = total_seconds // 60
         hours, mins = divmod(minutes, 60)
-        parts = []
+        parts: list[str] = []
         if hours:
             parts.append(f"{hours} hour{'s' if hours != 1 else ''}")
         parts.append(f"{mins} minute{'s' if mins != 1 else ''}")
@@ -216,41 +208,40 @@ class EsolatNowSensor(EsolatGPSEntity, SensorEntity):
             "time_remaining": ", ".join(parts),
         }
 
-    async def async_added_to_hass(self):
+    async def async_added_to_hass(self) -> None:
         """Re-render every minute so the countdown stays current between API polls."""
         await super().async_added_to_hass()
 
         @callback
-        def _tick(_now):
+        def _tick(_now: datetime) -> None:
             self.async_write_ha_state()
 
         self.async_on_remove(
             async_track_time_interval(self.hass, _tick, timedelta(minutes=1))
         )
 
-    def _current(self) -> dict:
+    def _current(self) -> dict[str, dict[str, Any]]:
         """Current/next prayer per location, keyed by person (or 'home')."""
-        current = {}
+        current: dict[str, dict[str, Any]] = {}
         for entity_id, entity_data in (self.coordinator.data or {}).items():
             if entity_data.get("attributes", {}).get("subuh"):
                 prayer_info = self.get_current_prayer_info(entity_data)
                 if prayer_info:
-                    current[entity_id.split('.')[1]] = prayer_info
+                    current[entity_id.split(".")[1]] = prayer_info
         return current
 
     @property
-    def native_value(self):
+    def native_value(self) -> int:
         """Number of locations with a current prayer."""
         return len(self._current())
 
     @property
-    def extra_state_attributes(self):
+    def extra_state_attributes(self) -> dict[str, Any]:
         """Return the state attributes."""
         return {
             "hijri": self.coordinator.hijri or "unavailable",
             "array": self._current(),
         }
-
 
 
 class EsolatSourceSensor(EsolatGPSEntity, SensorEntity):
@@ -272,7 +263,7 @@ class EsolatSourceSensor(EsolatGPSEntity, SensorEntity):
             self._attr_translation_placeholders = {"zone": key}
 
     @property
-    def _info(self) -> dict | None:
+    def _info(self) -> ZoneDiag | AladhanDiag | None:
         diag = self.coordinator.diag
         return diag.get("aladhan") if self._key == ALADHAN_KEY else diag["zones"].get(self._key)
 
@@ -281,9 +272,9 @@ class EsolatSourceSensor(EsolatGPSEntity, SensorEntity):
         return super().available and self._info is not None
 
     @property
-    def native_value(self):
+    def native_value(self) -> datetime | None:
         return (self._info or {}).get("fetched")
 
     @property
-    def extra_state_attributes(self):
+    def extra_state_attributes(self) -> dict[str, Any]:
         return {k: v for k, v in (self._info or {}).items() if k != "fetched"}

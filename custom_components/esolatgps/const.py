@@ -1,12 +1,12 @@
 """Constants for the EsolatGPS integration."""
-from homeassistant.const import CONF_SCAN_INTERVAL as CONF_SCAN_INTERVAL
-from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
+from __future__ import annotations
 
 from esolat import (
     ALADHAN_METHODS as ESOLAT_ALADHAN_METHODS,
     API_ENDPOINTS,
     ISYRAQ_OFFSET_MINUTES as ISYRAQ_OFFSET_MINUTES,
 )
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 
 DOMAIN = "esolatgps"
 
@@ -19,14 +19,42 @@ MIN_SCAN_INTERVAL = 5
 # Maximum scan interval in minutes (60 minutes = 1 hour)
 MAX_SCAN_INTERVAL = 60
 
-# Prayer names
+# Ordered prayer sequence used across coordinator and sensors
 PRAYER_NAMES = ["Subuh", "Syuruk", "Zohor", "Asar", "Maghrib", "Isyak"]
+PRAYER_TRANSITIONS: dict[str, tuple[str, str]] = {
+    "imsak": ("Imsak", "Subuh"),
+    "subuh": ("Subuh", "Syuruk"),
+    "syuruk": ("Syuruk", "Isyraq"),
+    "isyraq": ("Isyraq", "Dhuha"),
+    "dhuha": ("Dhuha", "Zohor"),
+    "zohor": ("Zohor", "Asar"),
+    "asar": ("Asar", "Maghrib"),
+    "maghrib": ("Maghrib", "Isyak"),
+    "isyak": ("Isyak", "Imsak"),
+}
+
+HIJRI_MONTHS = (
+    "Muharram",
+    "Safar",
+    "Rabi'ul Awwal",
+    "Rabi'ul Akhir",
+    "Jamadil Awwal",
+    "Jamadil Akhir",
+    "Rejab",
+    "Sha'aban",
+    "Ramadhan",
+    "Syawal",
+    "Zulkaedah",
+    "Zulhijjah",
+)
 
 # Malaysia provider: JAKIM times via waktusolat.app, one month per zone.
 # The GPS -> zone step is done offline from data/jakim_zones.json (see zones.py).
 WAKTUSOLAT_ZONE_URL = API_ENDPOINTS["waktu_solat_zone"] + "/{zone}"
 # Only used by the config flow to check the provider is reachable
 WAKTUSOLAT_ZONES_URL = "https://api.waktusolat.app/zones"
+ESOLAT_HIJRI_URL = "https://www.e-solat.gov.my/index.php"
+NOMINATIM_REVERSE_URL = "https://nominatim.openstreetmap.org/reverse"
 
 # waktusolat.app field -> sensor attribute key
 WAKTUSOLAT_FIELDS = {
