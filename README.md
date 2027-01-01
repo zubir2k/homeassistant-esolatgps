@@ -204,8 +204,17 @@ Automation examples are in [AUTOMATION.md](AUTOMATION.md).
 3. To uninstall the files too, remove eSolat GPS in HACS (or delete `custom_components/esolatgps`) and restart Home Assistant.
 
 ## Special Thanks 🎉
-- [HomeAssistantMalaysia](https://www.facebook.com/groups/homeassistantmalaysia)
 - Saudara [Fareez Iqmal](https://github.com/iqfareez) for his [WaktuSolat API](https://github.com/mptwaktusolat/api-waktusolat-x)
 - Prayer times data by [JAKIM](https://www.e-solat.gov.my/) and [Aladhan](https://aladhan.com/)
 - JAKIM zone maps from [mptwaktusolat/jakim.geojson](https://github.com/mptwaktusolat/jakim.geojson) (based on [nullifye/malaysia.geojson](https://github.com/nullifye/malaysia.geojson)); rebuild with `scripts/build_zones.py`
 - Geolocation data by [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors via Nominatim
+
+## 📢 Join us
+
+<a href="https://home-assistant.my">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://home-assistant.my/badge/ha-malaysia-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="https://home-assistant.my/badge/ha-malaysia.png">
+    <img alt="Home Assistant Malaysia" src="https://home-assistant.my/badge/ha-malaysia.png" width="240">
+  </picture>
+</a>
